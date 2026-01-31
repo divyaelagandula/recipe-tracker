@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<style>
+    /* 1. Global Reset & Typography */
+    html, body {
+        height: 100%;
+        margin: 0;
+        font-family: 'Roboto', sans-serif; /* Use a modern, readable font */
+        line-height: 1.6;
+    }
+
+   /* 2. Body Flexbox Centering & Background */
+/* 2. Body Styling (Container for all content) */
+body {
+    background-color: #f4f7f6;
+    min-height: 100vh;
+    /* Use flex-direction: column to stack navbar above the wrapper */
+    display: flex;
+    flex-direction: column; 
+}
+
+/* Wrapper to center the form content horizontally and vertically */
+.main-content-wrapper {
+    width: 100%; /* Must be 100% to fill available horizontal space */
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    flex-grow: 1; /* Takes up remaining vertical space */
+    padding: 20px 0; /* Add some vertical spacing */
+}
+
+/* Form container uses max-width to control its size */
+#form {
+    width: 90%;
+    max-width: 500px; 
+      padding: 30px;
+
+border-radius: 12px;
+
+background-color: #ffffff;
+
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+
+/* Slightly darker shadow for form */
+
+box-sizing: border-box; 
+ top: 50%;
+
+left: 50%;
+
+
+
+z-index: 1000; 
+    /* This is the intended size limit */
+    /* ... rest of the styles ... */
+}
+
+    h1 {
+        font-size: 2rem;
+        color: #333;
+        margin-bottom: 25px; /* More space below the heading */
+        font-weight: 500; /* Medium weight for modern look */
+        border-bottom: 2px solid #e0e0e0; /* Subtle separator */
+        padding-bottom: 10px;
+    }
+
+    /* 4. Input and Label Styling */
+    label {
+        align-self: flex-start; /* Align labels to the left */
+        font-size: 0.9rem;
+        color: #555;
+        font-weight: 500;
+        margin-bottom: 5px; /* Space between label and input */
+        text-transform: uppercase; /* Use uppercase for a clear label */
+        letter-spacing: 0.5px;
+    }
+
+    input[type="text"], 
+    input[type="email"], 
+    textarea {
+        width: 100%; /* Full width within the form padding */
+        padding: 12px;
+        border: 1px solid #ccc; /* Light border */
+        border-radius: 6px;
+        box-sizing: border-box; /* Include padding/border in the element's total width/height */
+        font-size: 1rem;
+        color: #333;
+        transition: border-color 0.3s, background-color 0.3s;
+        /* Style for disabled inputs (Read-Only Mode) */
+        background-color: #f9f9f9; 
+    }
+
+    /* Focus State */
+    input:focus:not(:disabled), 
+    textarea:focus:not(:disabled) {
+        border-color:#790567; /* Highlight on focus */
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+        background-color: #fff; /* Clear white for editing */
+    }
+
+    /* 5. Textarea Specifics */
+    textarea {
+        resize: vertical; /* Allow resizing only vertically */
+        min-height: 100px;
+        padding-top: 10px;
+    }
+
+    /* 6. Button Styling */
+    button {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 500;
+        transition: background-color 0.3s, transform 0.2s;
+        margin-top: 10px; /* Space above buttons */
+        letter-spacing: 0.5px;
+    }
+
+    /* Edit Button Style (Primary Action) */
+    #edit {
+        background-color:#790567; /* Blue primary color */
+        color: white;
+    }
+
+    #edit:hover {
+        background-color:#790567;
+        transform: translateY(-1px); /* Subtle lift effect */
+    }
+
+    /* Save Button Style (Secondary/Confirmation) */
+    #save {
+        background-color: #28a745; /* Green for save/success */
+        color: white;
+    }
+
+    #save:hover {
+        background-color: #1e7e34;
+        transform: translateY(-1px);
+    }
+    
+    /* Media Query for smaller screens */
+    @media (max-width: 576px) {
+        form {
+            padding: 25px;
+        }
+        h1 {
+            font-size: 1.7rem;
+        }
+        button {
+            padding: 10px 15px;
+        }
+    }
+</style>
+<body>
+     <div id="nav-placeholder">
+        
+    </div>
+    <div class="main-content-wrapper">
+        <form id="form">
+        <h1>Profile Information</h1>
+        <label for="email">Email</label>
+        <input type="email" id="email" disabled required>
+        <label for="name">Name</label>
+        <input type="text" id="name" disabled required>
+        <label for="address">Address</label>
+        <textarea name="address" rows="5" id="address" disabled></textarea> 
+        <label for="gender">Gender</label>
+        <input type="text" id="gender" disabled><br><br>
+        
+        <button id="edit" type="button" onclick="editbutton()">Edit Profile</button>
+        <button id="save" type="submit" style="display: none;">Save Changes</button>
+    </form>
+
+    </div>
+    
+    </body>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+<script>
+       const url=`http://${window.location.hostname}:3000`
+    const form=document.querySelector('form')
+    const token=localStorage.getItem('token')
+    const edit_button=document.getElementById('edit')
+    const save_button=document.getElementById('save')
+    const name_ele=document.getElementById('name')
+     const email_ele=document.getElementById('email')
+     const address_ele=document.getElementById('address')
+     const gender_ele=document.getElementById('gender')
+        function includeNav() {
+            fetch('main.html') // Fetch the content of the nav.html file
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.text();
+                })
+                .then(html => {
+                    // Insert the fetched HTML into the placeholder div
+                    document.getElementById('nav-placeholder').innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Could not load navigation bar:', error);
+                    document.getElementById('nav-placeholder').innerHTML = '<p style="color: red; text-align: center;">Error loading navigation.</p>';
+                });
+        }
+    async function intializeform(){
+        console.log('initialize form')
+      
+        const result=await axios.get(`${url}/user/getuserinformation`, {
+            headers: { 'authorization': token }
+        })
+        const user_name=result.data.data.name
+        const user_email=result.data.data.email
+        name_ele.value=user_name
+        email_ele.value=user_email
+        address_ele.value=result.data.data.address||''
+        gender_ele.value=result.data.data.gender||''
+
+        
+    } 
+    function editbutton(){
+        console.log('helo')
+        name_ele.disabled=false
+        email_ele.disabled=false
+         address_ele.disabled=false
+         gender_ele.disabled=false
+         edit_button.style.display='none'
+         save_button.style.display='block'
+
+        
+    }
+    form.addEventListener('submit',async (event)=>{
+        event.preventDefault()
+        try{
+            const name=name_ele.value
+            const email=email_ele.value
+         const address=address_ele.value
+         const gender=gender_ele.value
+         console.log(gender)
+            const obj={name,email,address,gender}
+            const result=await axios.put(`${url}/user/addinformation`,obj,{ headers: { 'authorization': token }})
+            
+         name_ele.disabled=true
+        email_ele.disabled=true
+         address_ele.disabled=true
+         gender_ele.disabled=true
+
+            save_button.style.display='none'
+            edit_button.style.display='block'
+        }catch(err){
+            console.log(err)
+        }
+    })
+document.addEventListener('DOMContentLoaded',()=>{
+     intializeform()
+     includeNav()
+})
+    function logout(){
+            console.log('logout')
+            localStorage.removeItem('token')
+          window.location.href = "login.html";
+        }
+         if (!token) {
+        window.location.href = "login.html";
+    }
+
+   
+
+</script>
+</html>

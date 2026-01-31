@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add recipes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<style>
+    html,
+    body {
+        height: 100%;
+        margin: 0;
+        font-family: 'Roboto', sans-serif;
+        line-height: 1.6;
+        background-color: #f4f7f9;
+        /* Light, neutral background */
+        color: #333;
+    }
+
+    /* 2. Page Layout: NEW CONTAINER STYLES */
+    .page-content {
+        /* These styles were moved from the 'body' selector */
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        /* Center content horizontally */
+        padding: 20px;
+    }
+
+    h1 {
+        color: #790567;
+        /* A nice, corporate blue */
+        margin-bottom: 20px;
+        font-weight: 700;
+        font-size: 2.5em;
+        /* Larger heading */
+    }
+
+    /* --- Application Summary Card (Table Container) --- */
+    .table-container {
+        width: 100%;
+        max-width: 1200px;
+        /* Max width for large screens */
+        margin-top: 20px;
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        /* Deeper shadow for card effect */
+        overflow-x: auto;
+        /* Handles responsiveness for small screens */
+    }
+
+    /* 3. Button Styling (for + Add Button) */
+    .add-btn {
+        padding: 12px 25px;
+        /* Slightly larger button */
+        border: none;
+        border-radius: 25px;
+        /* Pill shape */
+        background-color: #790567;
+        /* Google Blue */
+        color: white;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.1s;
+        margin-bottom: 30px;
+        /* Space above the form */
+        box-shadow: 0 4px 10px rgba(66, 133, 244, 0.3);
+    }
+
+    .add-btn:hover {
+        background-color: #790567;
+        transform: translateY(-2px);
+    }
+
+    /* 4. Form Container Styling */
+    #recipe-form {
+        width: 100%;
+        max-width: 550px;
+
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+
+        padding: 30px;
+        border-radius: 12px;
+        background-color: #ffffff;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        /* Slightly darker shadow for form */
+
+        /* --- NEW SCROLLING PROPERTIES --- */
+        max-height: 90vh;
+        /* Limits height to 90% of viewport height */
+        overflow-y: auto;
+        /* Enables vertical scrolling when content is too long */
+        /* -------------------------------- */
+
+        box-sizing: border-box;
+        /* Initially hidden */
+        position: fixed;
+        /* Use fixed or absolute to overlay the content */
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1000;
+    }
+
+    /* 5. Input and Label Grouping */
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* 6. Label and Input Styling */
+    label {
+        font-weight: 500;
+        margin-bottom: 5px;
+        color: #790567;
+        /* Blue labels */
+        font-size: 15px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    input[type='url'] {
+        width: 100%;
+        padding: 12px;
+        /* Increased padding */
+        border: 1px solid #ddd;
+        /* Lighter border */
+        border-radius: 8px;
+        /* Slightly more rounded */
+        box-sizing: border-box;
+        font-size: 16px;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    select:focus,
+    input[type='url']:focus {
+        border-color: #790567;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.25);
+        /* More visible focus ring */
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    #recipe-form br {
+        display: none;
+    }
+
+    /* Submit Button (inside the form) */
+    #recipe-form button[type="submit"] {
+        align-self: flex-start;
+        margin-top: 15px;
+        /* More space */
+        background-color: #790567;
+        /* Google Green for submit/success */
+        color: white;
+        /* Added missing color */
+        border: none;
+        /* Added missing border property */
+        border-radius: 8px;
+        padding: 10px 20px;
+        cursor: pointer;
+    }
+
+    #recipe-form button[type="submit"]:hover {
+        background-color: #790567;
+    }
+
+    /* 7. Grid Container Styling */
+    .recipe-grid-container {
+        width: 100%;
+        max-width: 1200px;
+        margin-top: 20px;
+        padding: 0 10px;
+
+        /* --- CSS GRID PROPERTIES --- */
+        display: grid;
+        /* Create 2 columns, each taking an equal fraction (1fr) of space */
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        /* Space between the cards */
+    }
+
+    /* Recipe Card Styling (Styles for each individual recipe) */
+    .recipe-card {
+        background-color: #ffffff;
+        border-radius: 12px;
+        /* Add a nice shadow for depth */
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        /* Important to keep image corners rounded */
+        display: flex;
+        flex-direction: column;
+        /* Add a subtle hover effect for better UX */
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .recipe-card:hover {
+        transform: translateY(-5px);
+        /* Lift the card slightly */
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .recipe-image {
+        width: 100%;
+        height: 200px;
+        /* Fixed height for visual consistency */
+        object-fit: cover;
+        /* Ensures image covers the area without distortion */
+        /* Ensure the image takes the full width of the card's rounded top */
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+    }
+
+    .card-body {
+        padding: 15px;
+        /* Allows the body to take up remaining space if image height is fixed */
+        flex-grow: 1;
+    }
+
+    .card-title {
+        color: #790567;
+        font-weight: 700;
+        font-size: 1.5em;
+        margin-bottom: 5px;
+    }
+
+    .card-details {
+        color: #666;
+        font-size: 0.9em;
+        margin-bottom: 10px;
+    }
+
+    /* Styles for the Edit/Delete buttons group */
+    .table-actions {
+        margin-top: 10px;
+        display: flex;
+        gap: 10px;
+    }
+
+    /* Responsive adjustment for small screens (single column) */
+    @media (max-width: 768px) {
+        .recipe-grid-container {
+            /* Switch to a single column layout on tablets/phones */
+            grid-template-columns: 1fr;
+            gap: 20px;
+            /* Less space needed when in a single column */
+        }
+    }
+
+    /* New CSS for Read More functionality */
+    .recipe-description {
+        overflow: hidden;
+        /* Set a max height corresponding to about 3-4 lines of text */
+        max-height: 20px;
+        line-height: 1.6;
+        /* Matches the body line height */
+        margin-bottom: 5px;
+        transition: max-height 0.3s ease;
+    }
+
+    .recipe-description.expanded {
+        max-height: none;
+        /* Show full content */
+    }
+
+    .read-more-btn {
+        /* Style the button like a link */
+        padding: 0;
+        font-size: 0.9em;
+        color: #790567;
+        text-decoration: none;
+        background: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    /* Update the existing styles for the buttons within .table-actions */
+
+    /* 8. Table Action Buttons (General Styling) */
+    .table-actions button {
+        padding: 8px 15px;
+        /* Increased padding for better click area */
+        font-size: 14px;
+        font-weight: 500;
+        margin: 0;
+        border-radius: 6px;
+        transition: background-color 0.2s, transform 0.1s, opacity 0.2s;
+        cursor: pointer;
+        border: none;
+        flex-grow: 1;
+        /* Makes buttons take up equal space within the actions container */
+    }
+
+    /* Distinct Edit Button (Use a neutral or informational color, like a soft yellow/blue) */
+    .table-actions .edit-btn {
+        background-color: #fbbc04;
+        /* Google Yellow / Warning */
+        color: #333;
+    }
+
+    .table-actions .edit-btn:hover {
+        background-color: #e6a800;
+        /* Darker yellow on hover */
+        color: white;
+        /* White text on hover for contrast */
+        transform: translateY(-1px);
+    }
+
+    /* Distinct Delete Button (Use a clear danger color) */
+    .table-actions .delete-btn {
+        background-color: #ea4335;
+        /* Google Red / Danger */
+        color: white;
+    }
+
+    .table-actions .delete-btn:hover {
+        background-color: #d23224;
+        /* Darker red on hover */
+        transform: translateY(-1px);
+    }
+
+    /* Styling for the new card header to align title and favorite button */
+    .card-header-line {
+        display: flex;
+        justify-content: space-between;
+        /* Pushes the title and button to opposite ends */
+        align-items: center;
+        margin-bottom: 5px;
+    }
+
+    /* Base styling for the Favorite Button */
+    .favorite-btn {
+        padding: 5px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 2.5em;
+        transition: transform 0.1s;
+    }
+    .heart-icon{
+        color: #ddd;
+        
+    }
+
+    .heart-icon.is-favorite {
+        color: #ea4335;
+        
+        /* Red when Favorited */
+    }
+
+
+    /* Overlay for modal effect */
+    .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        display: none;
+    }
+</style>
+
+<body>
+    <div id="nav-placeholder">
+
+    </div>
+
+    <div class="page-content">
+        <h1>Your Recipes</h1>
+        <img src="./images/logo.png" alt="image" height="60" width="60">
+        <button onclick="openForm()" class="add-btn"> + Add Recipe</button>
+
+        <div class="recipe-grid-container" id="recipe-grid-container">
+
+        </div>
+
+
+    </div>
+
+
+    <div class="overlay" id="form-overlay" onclick="closeForm()"></div>
+
+    <form style="display: none;" id="recipe-form">
+        <button type="button" onclick="closeForm()"
+            style="align-self: flex-end; background-color: transparent; border: none; font-size: 1.5rem; cursor: pointer;">X</button>
+        <div class="form-group">
+            <label for="recipeTitle">Recipe Title:</label>
+            <input type="text" id="recipeTitle" name="recipeTitle" required>
+        </div>
+
+        <div class="form-group" id="divingredients">
+            <label>Add ingredients:</label>
+
+            <div id="ingredients-container">
+                <div class="ingredient-row">
+                    <input type="text" class="ingredients" name="ingredients[]" placeholder="e.g., 500g dhal" required>
+                </div>
+            </div>
+
+            <button type="button" id="input-ingredients-button" onclick="addIngredientInput()"
+                class="btn btn-outline-secondary btn-sm mt-2">
+                + Add Ingredient
+            </button>
+        </div>
+        <div class="form-group">
+            <label for="instructions">Add recipe steps:</label>
+            <textarea name="instructions" rows="5" id="instructions"></textarea>
+        </div>
+        <div class="form-group">
+            <label for="prepTimeMinutes">Preparation Time:</label>
+            <input type="number" id="prepTimeMinutes" name="prepTimeMinutes" required>
+        </div>
+        <div class="form-group">
+            <label for="servings">Servings:</label>
+            <input type="number" id="servings" name="servings" required>
+        </div>
+        <div class="form-group">
+            <label for="category">category:</label>
+            <select id="category" name="category" required>
+                <option value="Main Dish">Main Dish</option>
+                <option value="Starters">Starters</option>
+                <option value="Salad">Salad</option>
+                <option value="Snack">Snack</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="difficulty">difficulty:</label>
+            <select id="difficulty" name="difficulty" required>
+                <option value="Easy">Easy</option>
+
+                <option value="Medium">Medium</option>
+                <option value="Hard">Hard</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="image">Image Url:</label>
+            <input type="file" id="image" name="image" >
+        </div>
+
+
+        <input type="hidden" id="listing-id" name="id" value="">
+
+        <button type="submit" id="submit-button">Submit Recipe</button>
+    </form>
+</body>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+    crossorigin="anonymous"></script>
+<script>
+    const url = `http://${window.location.hostname}:3000`
+    const token = localStorage.getItem('token')
+    const recipe_form = document.getElementById('recipe-form')
+    const nav_placeholder = document.getElementById('nav-placeholder')
+    const overlay = document.getElementById('form-overlay')
+    const ingredients_container = document.getElementById('ingredients-container')
+    const hiddenid = document.getElementById('listing-id')
+    const submit_button = document.getElementById('submit-button')
+        function logout(){
+            console.log('logout')
+            localStorage.removeItem('token')
+          window.location.href = "login.html";
+        }
+         if (!token) {
+        window.location.href = "login.html";
+    }
+    function includeNav() {
+        fetch('main.html') // Fetch the content of the nav.html file
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.text();
+            })
+            .then(html => {
+                // Insert the fetched HTML into the placeholder div
+                document.getElementById('nav-placeholder').innerHTML = html;
+            })
+            .catch(error => {
+                console.error('Could not load navigation bar:', error);
+                nav_placeholder.innerHTML = '<p style="color: red; text-align: center;">Error loading navigation.</p>';
+            });
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+        includeNav()
+        getrecipes()
+    })
+    function openForm() {
+        recipe_form.style.display = 'block'
+        overlay.style.display = 'block'
+
+
+    }
+    function closeForm() {
+        recipe_form.style.display = 'none'
+        overlay.style.display = 'none'
+    }
+    recipe_form.addEventListener('submit', async (event) => {
+        try {
+            event.preventDefault()
+            const formdata = new FormData(recipe_form)
+            console.log(formdata)//form data its contains data in key value pair.with same name 
+            // of ingredients mutiple values are their..now aim is sends a list of ingredients
+            console.log(formdata.getAll('ingredients[]'))//[ "50 grams dhal", "1 lit water" ]
+            const listofIngrediants = formdata.getAll('ingredients[]')
+            formdata.delete('ingredients[]')//it deletes the all the keys ingredients[]
+            formdata.append('ingredients', JSON.stringify(listofIngrediants))
+            console.log(formdata)
+            const result = await axios.post(`${url}/recipe/addrecipe`, formdata, {
+                headers: { 'authorization': token }
+            })
+            closeForm()
+            recipe_form.reset()
+            getrecipes()
+
+
+        }
+        catch (err) {
+            console.log(err)
+        }
+    })
+
+    async function getrecipes() {
+        try {
+            const result = await axios.get(`${url}/recipe/getrecipes`, {
+                headers: { 'authorization': token }
+            });
+
+            const list = result.data.data;
+
+            // 1. CORRECTION: Use the ID of your grid container
+            const recipeGridContainer = document.getElementById('recipe-grid-container');
+
+            // Clear old content before adding new recipes
+            recipeGridContainer.innerHTML = '';
+
+            if (!list || list.length === 0) {
+                recipeGridContainer.innerHTML = '<p class="text-center w-100">No recipes found. Add one above!</p>';
+                return;
+            }
+
+            for (const recipe of list) {
+                const recipeId = `recipe-desc-${recipe.id}`; // Define a unique ID
+                console.log(recipe.isFavorite)
+                const div = document.createElement('div');
+                div.className = 'recipe-card';
+
+                div.innerHTML = `
+                <img src='${recipe.imageUrl}' alt="Recipe Image" class="recipe-image">
+                <div class="card-body">
+                   
+                    <h5 class="card-title">${recipe.recipeTitle}</h5>
+                    <p class="card-difficulty">Difficulty level: ${recipe.difficulty}</p>
+                    <p class="card-details"> Category: ${recipe.category}</p>
+                    <div class="table-actions" id="actions-${recipe.id}">
+                        <button class="edit-btn" id='edit-${recipe.id}'>Edit</button>
+                        <button class="delete-btn"  id='delete-${recipe.id}'>Delete</button>
+                    </div>
+                </div> `;
+
+                recipeGridContainer.appendChild(div);
+                   document.getElementById(`edit-${recipe.id}`).addEventListener('click', (event) => {
+                    event.stopPropagation()
+                    editrecipe(recipe.id)
+                })
+                document.getElementById(`delete-${recipe.id}`).addEventListener('click', (event) => {
+                                        event.stopPropagation()
+
+                    deleterecipe(recipe.id, div)
+                })
+                div.addEventListener('click',async (event)=>{
+                    // Check if the click originated from within the 'table-actions' group
+                    const actionsDiv = document.getElementById(`actions-${recipe.id}`);
+                    if (actionsDiv.contains(event.target)) {
+                        // If it's the edit or delete button, let their specific handlers run
+                        return;
+                    }
+               window.location.href = `recipe-detail.html?id=${recipe.id}`;
+
+                })
+            
+            }
+        } catch (err) {
+            console.error("Error fetching recipes:", err);
+        }
+    }
+
+   
+
+    async function deleterecipe(id, divele) {
+        try {
+            divele.remove()
+            const res = await axios.delete(`${url}/recipe/deleterecipe/${id}`, {
+                headers: { 'authorization': token }
+            });
+            alert('receipe deleted sucesfully')
+
+        } catch (err) {
+            console.log(err)
+        }
+
+
+    }
+    async function editrecipe(id) {
+        try {
+            openForm()
+            const result = await axios.get(`${url}/recipe/getrecipe/${id}`, {
+                headers: { 'authorization': token }
+            });
+            const recipee = result.data.data
+            console.log(recipee)
+
+            hiddenid.value = id
+            document.getElementById('recipeTitle').value = recipee.recipeTitle
+            document.getElementById('instructions').value = recipee.instructions
+            document.getElementById('prepTimeMinutes').value = recipee.prepTimeMinutes
+            document.getElementById('servings').value = recipee.servings
+            document.getElementById('category').value = recipee.category
+            document.getElementById('difficulty').value = recipee.difficulty
+            submit_button.textContent = 'Update recipe'
+            ingredients_container.innerHTML = ''
+            const list = recipee.ingredients
+            for (let ingredient of list) {
+                const newIngredientRow = document.createElement('div');
+                newIngredientRow.classList.add('ingredient-row');
+                newIngredientRow.style.display = 'flex'; // Use flex for layout
+                newIngredientRow.style.gap = '10px';     // Space between input and button
+                newIngredientRow.style.marginTop = '10px'; // Space from previous row
+
+                // 2. Create the HTML for the input field and remove button
+                const innerHTML = `
+                    <input type="text" class="ingredients form-control" name="ingredients[]" value='${ingredient}' placeholder="e.g., 1 cup water" required style="flex-grow: 1;">
+                    <button type="button" class="btn btn-danger btn-sm remove-ingredient-btn" style="flex-shrink: 0; padding: 5px 10px;">X</button>
+                `;
+                newIngredientRow.innerHTML = innerHTML;
+
+                // 3. Append the new row to the container
+                ingredients_container.appendChild(newIngredientRow);
+
+                // 4. Attach the event listener to the new remove button
+                newIngredientRow.querySelector('.remove-ingredient-btn').addEventListener('click', function () {
+                    removeIngredientInput(newIngredientRow);
+                });
+            }
+
+
+
+        }
+        catch (err) {
+            console.log(err)
+        }
+
+    }
+
+    
+
+    function addIngredientInput() {
+        // 1. Create the container div for the new row
+        const newIngredientRow = document.createElement('div');
+        newIngredientRow.classList.add('ingredient-row');
+        newIngredientRow.style.display = 'flex'; // Use flex for layout
+        newIngredientRow.style.gap = '10px';     // Space between input and button
+        newIngredientRow.style.marginTop = '10px'; // Space from previous row
+
+        // 2. Create the HTML for the input field and remove button
+        const innerHTML = `
+            <input type="text" class="ingredients form-control" name="ingredients[]" placeholder="e.g., 1 cup water" required style="flex-grow: 1;">
+            <button type="button" class="btn btn-danger btn-sm remove-ingredient-btn" style="flex-shrink: 0; padding: 5px 10px;">X</button>
+        `;
+        newIngredientRow.innerHTML = innerHTML;
+
+        // 3. Append the new row to the container
+        ingredients_container.appendChild(newIngredientRow);
+
+        // 4. Attach the event listener to the new remove button
+        newIngredientRow.querySelector('.remove-ingredient-btn').addEventListener('click', function () {
+            removeIngredientInput(newIngredientRow);
+        });
+    }
+
+    /**
+     * Removes an ingredient input field row from the form.
+     * @param {HTMLElement} rowElement - The div containing the input and button.
+     */
+    function removeIngredientInput(rowElement) {
+        // Ensure you always have at least one input field remaining
+        const ingredientRows = ingredients_container.querySelectorAll('.ingredient-row');
+        if (ingredientRows.length > 1) {
+            rowElement.remove();
+        } else {
+            alert("You must have at least one ingredient!");
+        }
+    }
+
+    // Attach event l
+</script>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    body {
+        /* Set minimum height to viewport height */
+        min-height: 100vh;
+        /* Ensure the body takes full width */
+        width: 100%;
+        background-color: teal;
+        /* Center the form horizontally and vertically */
+        display: flex;
+        justify-content: center; /* Center horizontally */
+        align-items: center;    /* Center vertically */
+        margin: 0; /* Remove default body margin */
+    }
+
+    form {
+        /* Reduce width for better appearance on larger screens */
+        width: 400px; 
+        max-width: 90%; /* Ensure it shrinks on small screens */
+        height: auto;
+        background-color: white;
+        color: black;
+        display: flex;
+        flex-direction: column;
+        
+        /* Add internal spacing and a subtle shadow */
+        padding: 20px 30px; 
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); 
+    }
+    
+    /* Style for the input fields and button for better look */
+    input[type="text"], 
+    input[type="email"], 
+    input[type="password"],
+    button {
+        padding: 10px;
+        margin-bottom: 15px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 16px;
+    }
+    
+    button {
+        background-color: teal;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background-color 0.3s;
+    }
+    
+    button:hover {
+        background-color: #008080; /* Slightly darker teal on hover */
+    }
+    
+    label {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+</style>
+<body>
+    <form>
+        <h1 style="text-align: center;">Create account</h1>
+        <label>Full Name</label>
+        <input type="text" id="name" placeholder="Enter your full name" required>
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="Enter your email" required>
+        <label>password</label>
+        <input type="password" id="password" placeholder="Create password" required>
+        <label>Confirm password</label>
+        <input type="password" id="Confirm_password" placeholder="Confirm your password" required>
+        <button type="submit">Create account</button>
+        <p id="errmsg"></p>
+        <a href="login.html">already have account Signin</a>
+    </form>
+
+</body>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+    const url=`http://${window.location.hostname}:3000`
+    const form=document.querySelector('form')
+    document.addEventListener('DOMContentLoaded',()=>{
+        form.reset()
+    })
+    form.addEventListener('submit',async (event)=>{
+        event.preventDefault()
+        try{
+             const name=document.getElementById('name').value 
+        const email=document.getElementById('email').value 
+        const password=document.getElementById('password').value 
+        const confirmpasswd=document.getElementById('Confirm_password').value 
+        const obj={name,email,password,confirmpasswd}
+        const res=await axios.post(`${url}/user/signup`,obj)
+        alert('user data added to database succesfully')
+        form.reset()
+
+        }
+        catch(err){
+            console.log(err)
+        }
+       
+    })
+
+</script>
+
+</html>

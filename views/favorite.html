@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>favorite recipes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<style>
+    html,
+    body {
+        height: 100%;
+        margin: 0;
+        font-family: 'Roboto', sans-serif;
+        line-height: 1.6;
+        background-color: #f4f7f9;
+        /* Light, neutral background */
+        color: #333;
+    }
+
+    /* 2. Page Layout: NEW CONTAINER STYLES */
+    .page-content {
+        /* These styles were moved from the 'body' selector */
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        /* Center content horizontally */
+        padding: 20px;
+    }
+     /* 7. Grid Container Styling */
+    .recipe-grid-container {
+        width: 100%;
+        max-width: 1200px;
+        margin-top: 20px;
+        padding: 0 10px;
+
+        /* --- CSS GRID PROPERTIES --- */
+        display: grid;
+        /* Create 2 columns, each taking an equal fraction (1fr) of space */
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        /* Space between the cards */
+    }
+
+    /* Recipe Card Styling (Styles for each individual recipe) */
+    .recipe-card {
+        background-color: #ffffff;
+        border-radius: 12px;
+        /* Add a nice shadow for depth */
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        /* Important to keep image corners rounded */
+        display: flex;
+        flex-direction: column;
+        /* Add a subtle hover effect for better UX */
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .recipe-card:hover {
+        transform: translateY(-5px);
+        /* Lift the card slightly */
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .recipe-image {
+        width: 100%;
+        height: 200px;
+        /* Fixed height for visual consistency */
+        object-fit: cover;
+        /* Ensures image covers the area without distortion */
+        /* Ensure the image takes the full width of the card's rounded top */
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+    }
+
+    .card-body {
+        padding: 15px;
+        /* Allows the body to take up remaining space if image height is fixed */
+        flex-grow: 1;
+    }
+
+    .card-title {
+        color: #790567;
+        font-weight: 700;
+        font-size: 1.5em;
+        margin-bottom: 5px;
+    }
+
+    .card-details {
+        color: #666;
+        font-size: 0.9em;
+        margin-bottom: 10px;
+    }
+
+    /* Styles for the Edit/Delete buttons group */
+    .table-actions {
+        margin-top: 10px;
+        display: flex;
+        gap: 10px;
+    }
+
+    /* Responsive adjustment for small screens (single column) */
+    @media (max-width: 768px) {
+        .recipe-grid-container {
+            /* Switch to a single column layout on tablets/phones */
+            grid-template-columns: 1fr;
+            gap: 20px;
+            /* Less space needed when in a single column */
+        }
+    }
+
+    /* New CSS for Read More functionality */
+    .recipe-description {
+        overflow: hidden;
+        /* Set a max height corresponding to about 3-4 lines of text */
+        max-height: 20px;
+        line-height: 1.6;
+        /* Matches the body line height */
+        margin-bottom: 5px;
+        transition: max-height 0.3s ease;
+    }
+
+    .recipe-description.expanded {
+        max-height: none;
+        /* Show full content */
+    }
+
+    .read-more-btn {
+        /* Style the button like a link */
+        padding: 0;
+        font-size: 0.9em;
+        color: #790567;
+        text-decoration: none;
+        background: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    /* Update the existing styles for the buttons within .table-actions */
+
+    /* 8. Table Action Buttons (General Styling) */
+    .table-actions button {
+        padding: 8px 15px;
+        /* Increased padding for better click area */
+        font-size: 14px;
+        font-weight: 500;
+        margin: 0;
+        border-radius: 6px;
+        transition: background-color 0.2s, transform 0.1s, opacity 0.2s;
+        cursor: pointer;
+        border: none;
+        flex-grow: 1;
+        /* Makes buttons take up equal space within the actions container */
+    }
+
+  
+
+    /* Distinct Delete Button (Use a clear danger color) */
+    .table-actions .delete-btn {
+        background-color: #ea4335;
+        /* Google Red / Danger */
+        color: white;
+    }
+
+    .table-actions .delete-btn:hover {
+        background-color: #d23224;
+        /* Darker red on hover */
+        transform: translateY(-1px);
+    }
+
+    
+
+
+ 
+
+</style>
+<body>
+      <div id="nav-placeholder">
+
+    </div>
+     <div class="page-content">
+
+         <h1>Favorite Recipes</h1>
+        <div class="recipe-grid-container" id="recipe-grid-container">
+
+        </div>
+     </div>
+    
+</body>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+    crossorigin="anonymous"></script>
+
+<script>
+       const url = `http://${window.location.hostname}:3000`
+    const token = localStorage.getItem('token')
+    getrecipes()
+        function logout(){
+            console.log('logout')
+            localStorage.removeItem('token')
+          window.location.href = "login.html";
+        }
+         if (!token) {
+        window.location.href = "login.html";
+    }
+    document.addEventListener('DOMContentLoaded',()=>{
+        getrecipes()
+        includeNav()
+    })
+       function includeNav() {
+        fetch('main.html') // Fetch the content of the nav.html file
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.text();
+            })
+            .then(html => {
+                // Insert the fetched HTML into the placeholder div
+                document.getElementById('nav-placeholder').innerHTML = html;
+            })
+            .catch(error => {
+                console.error('Could not load navigation bar:', error);
+                nav_placeholder.innerHTML = '<p style="color: red; text-align: center;">Error loading navigation.</p>';
+            });
+    }
+    async function getrecipes() {
+        try {
+            const result = await axios.get(`${url}/recipe/getfavrecipes`, {
+                headers: { 'authorization': token }
+            });
+            console.log(result.data.data)
+            const list = result.data.data.FavoriteRecipes
+            console.log(list)
+            
+            // 1. CORRECTION: Use the ID of your grid container
+            const recipeGridContainer = document.getElementById('recipe-grid-container');
+
+            // Clear old content before adding new recipes
+            recipeGridContainer.innerHTML = '';
+
+            if (!list || list.length === 0) {
+                recipeGridContainer.innerHTML = '<p class="text-center w-100">No fav recipes are added</p>';
+                return;
+            }
+
+            for (const recipe of list) {
+                const recipeId = `recipe-desc-${recipe.id}`; // Define a unique ID
+                console.log(recipe.isFavorite)
+                const div = document.createElement('div');
+                div.className = 'recipe-card';
+
+                div.innerHTML = `
+                <img src='${recipe.imageUrl}' alt="Recipe Image" class="recipe-image">
+                <div class="card-body">
+                    
+                        <h5 class="card-title">${recipe.recipeTitle}</h5>
+                      
+                   
+                    <p class="card-difficulty">Difficulty level: ${recipe.difficulty}</p>
+                    <p class="card-details">Prep: ${recipe.prepTimeMinutes} min | Servings: ${recipe.servings} | Category: ${recipe.category}</p>
+
+                </div> `;
+
+                recipeGridContainer.appendChild(div);
+                 div.addEventListener('click',()=>{
+                    window.location.href=`recipe-detail.html?id=${recipe.id}`
+                   
+                })
+              
+            }
+        } catch (err) {
+            console.error("Error fetching recipes:", err);
+        }
+    }
+async function deletefromfav(id,divele) {
+       const obj = {
+            isFavorite: false
+        };
+        divele.remove()
+        try{
+             const res=await axios.put(`${url}/recipe/updatefavrecipe/${id}`,obj, {
+                headers: { 'authorization': token }
+            })
+            getrecipes()
+        }
+    catch(err){
+        console.log(err)
+    }
+    
+}    
+
+ function initializeReadMore(descElement) {
+        // This value must match the 'max-height' set in your CSS for .recipe-description
+        const MAX_HEIGHT_PX = 50;
+
+        // Assumes the button is the next sibling element inside the .description-wrapper
+        const button = descElement.nextElementSibling;
+
+        // Check if the actual scroll height of the content is greater than the visual limit
+        if (descElement.scrollHeight > MAX_HEIGHT_PX) {
+            // Text is too long: ensure button is visible and set to 'Read More'
+            if (button) {
+                button.style.display = 'inline';
+                button.textContent = '...Read More';
+                descElement.classList.remove('expanded'); // Ensure it starts truncated
+            }
+        } else {
+            // Text is short enough to fit: hide the button and ensure max-height is off
+            if (button) {
+                button.style.display = 'none';
+            }
+            // This ensures there's no visible scroll bar space if the text is short
+            descElement.style.maxHeight = 'none';
+        }
+    }
+    function toggleReadMore(button) {
+        // 1. Get the ID of the paragraph element from the button's data-target attribute
+        const targetId = button.getAttribute('data-target');
+        const descriptionElement = document.getElementById(targetId);
+
+        if (!descriptionElement) return;
+
+        // 2. Toggle the 'expanded' class
+        descriptionElement.classList.toggle('expanded');
+
+        // 3. Update the button text
+        if (descriptionElement.classList.contains('expanded')) {
+            button.textContent = 'Read Less';
+        } else {
+            button.textContent = '...Read More';
+        }
+    }
+</script>
+</html>

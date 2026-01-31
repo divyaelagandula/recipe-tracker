@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Recipe Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<style>
+    /* Global Styles */
+    html,
+    body {
+        height: 100%;
+        margin: 0;
+        font-family: 'Roboto', sans-serif;
+        line-height: 1.6;
+        background-color: #f4f7f9;
+        color: #333;
+    }
+
+    /* Grid for Recipes (Two Columns) */
+    .grid-container {
+        width: 100%;
+        margin-top: 30px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
+
+    /* Individual Recipe Card Styling */
+    .recipe-card {
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .recipe-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .recipe-image {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+    }
+
+    /* Author info display */
+    .author-info {
+        font-size: 0.9em;
+        color: #6c757d;
+        border-top: 1px solid #f0f0f0;
+        padding-top: 8px;
+        margin-top: 8px;
+    }
+
+    /* Responsive adjustment for mobile (1 column) */
+    @media (max-width: 768px) {
+        .grid-container {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Styling for the new filter form */
+    #filter-form {
+        background-color: #ffffff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+</style>
+
+<body>
+    <div id="nav-placeholder">
+    </div>
+
+    <div class="container my-5">
+
+        <h1 class="mb-4 text-center" id="main-title">Your Follow Feed</h1>
+
+        <form id="filter-form" class="mb-5">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6 col-lg-3">
+                    <label for="search-text" class="form-label">Title/Ingredient</label>
+                    <input type="text" id="search-text" class="form-control" placeholder="Search text...">
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <label for="filter-difficulty" class="form-label">Difficulty</label>
+                    <select id="filter-difficulty" class="form-select">
+                        <option value="">Any Difficulty</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <label for="filter-prep-time" class="form-label">Max Prep Time (mins)</label>
+                    <input type="number" id="filter-prep-time" class="form-control" placeholder="e.g., 30">
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel"></i> Filter Recipes
+                    </button>
+                </div>
+            </div>
+        </form>
+        <h2 id="recipes-count" class="text-muted fs-5"></h2>
+
+        <div class="grid-container" id="recipe-grid">
+        </div>
+
+        <div id="status-message" class="text-center mt-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading your feed...</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+
+    <script>
+        const url = `http://${window.location.hostname}:3000`;
+        const token = localStorage.getItem('token');
+        const userRole = localStorage.getItem('role')
+        const mainTitle = document.getElementById('main-title'); // NEW
+        const recipeGrid = document.getElementById('recipe-grid');
+        const statusMessage = document.getElementById('status-message');
+        const recipesCount = document.getElementById('recipes-count');
+        const form=document.querySelector('form')
+        const filterForm = document.getElementById('filter-form'); // New form reference
+
+        let allRecipes = [];
+        const main_logout = document.getElementById('main-logout')
+          function includeNav() {
+            fetch('main.html')
+                .then(response => {
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    return response.text();
+                })
+                .then(html => {
+                    document.getElementById('nav-placeholder').innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Could not load navigation bar:', error);
+                    document.getElementById('nav-placeholder').innerHTML = '<p style="color: red; text-align: center;">Error loading navigation.</p>';
+                });
+        }
+
+        function logout() {
+            console.log('logout')
+            localStorage.removeItem('token')
+            window.location.href = "login.html";
+        }
+        if (!token) {
+            window.location.href = "login.html";
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            includeNav();
+            if (token) {
+                fetchFollowingFeed();
+            } else {
+                displayMessage("Please log in to view your personalized feed.", "alert-warning");
+            }
+            // Check if the role is available (it should be set upon successful login)
+            if (!userRole) {
+                // If role isn't set, you should ideally have an endpoint to fetch user data
+                // and set the role. For simplicity, we'll assume it's set on login.
+                console.warn("User role not found in localStorage. Assuming 'user'.");
+                userRole = 'user';
+            }
+
+            // Start fetching data based on the determined role
+            fetchRecipesByRole();
+        });
+        async function fetchRecipesByRole() {
+            if (userRole === 'Admin') {
+                console.log('admin')
+                mainTitle.textContent = 'Admin Recipe Dashboard';
+                document.getElementById('recipes-count').innerHTML = '<span class="badge bg-danger">ADMIN MODE: Viewing All Recipes</span>';
+                fetchAdminAllRecipes();
+            } else {
+                document.getElementById('recipes-count').textContent = 'Your Follow Feed';
+                fetchFollowingFeed();
+            }
+        }
+
+        // NEW: Event listener for form submission
+        filterForm.addEventListener('submit', (event) => {
+            event.preventDefault(); // Prevent page reload
+
+            // Collect all filter values
+            const filters = {
+                searchText: document.getElementById('search-text').value,
+                difficulty: document.getElementById('filter-difficulty').value,
+                prepTime: document.getElementById('filter-prep-time').value,
+            };
+
+            filterRecipes(filters);
+            console.log(filters)
+        });
+
+      
+        function displayMessage(message, alertClass = 'alert-info') {
+            statusMessage.innerHTML = `<div class="alert ${alertClass} text-center">${message}</div>`;
+        }
+        async function fetchAdminAllRecipes() {
+            statusMessage.style.display = 'block';
+            recipeGrid.innerHTML = '';
+            const endpoint = `${url}/api/admin/recipes`; // Use your protected admin endpoint
+
+            try {
+                const response = await axios.get(endpoint, {
+                 headers: { 'authorization': token }
+                });
+
+                allRecipes = response.data.data;
+
+                if (allRecipes.length === 0) {
+                    displayMessage("No recipes found in the entire database.", "alert-secondary");
+                } else {
+                    statusMessage.style.display = 'none';
+                    document.getElementById('recipes-count').innerHTML = `<span class="badge bg-danger">ADMIN MODE: Viewing All Recipes</span> ${allRecipes.length} Total`;
+                    renderRecipes(allRecipes);
+                }
+            } catch (error) {
+                console.error("Error fetching admin feed:", error);
+                const msg = error.response && error.response.status === 403
+                    ? "Access Denied. You are not authorized as an Admin."
+                    : "Failed to load all recipes.";
+                displayMessage(msg, "alert-danger");
+            }
+        }
+
+        async function fetchFollowingFeed() {
+            statusMessage.style.display = 'block';
+            recipeGrid.innerHTML = '';
+
+            try {
+                // IMPORTANT: Use 'Bearer' token format if your backend expects it.
+                // Assuming your authMiddleware expects 'Authorization: Bearer <token>'
+                // If it expects just 'Authorization: <token>', use the second line.
+                const response = await axios.get(`${url}/recipe/feed`, {
+                    headers: { 'authorization': token }
+                });
+
+                allRecipes = response.data.data;
+
+                if (allRecipes.length === 0) {
+                    displayMessage("You are not following anyone yet, or your followed users haven't posted any recipes.", "alert-secondary");
+                    recipesCount.textContent = `0 Recipes`;
+                } else {
+                    statusMessage.style.display = 'none';
+                    recipesCount.textContent = `${allRecipes.length} Recipes Total`;
+                    renderRecipes(allRecipes);
+                }
+            } catch (error) {
+                console.error("Error fetching feed:", error);
+                const msg = error.response && error.response.status === 401
+                    ? "Session expired. Please log in again."
+                    : "Failed to load recipes. Please try again later.";
+                displayMessage(msg, "alert-danger");
+            }
+        }
+
+ function renderRecipes(recipesToRender) {
+    recipeGrid.innerHTML = ''; 
+
+    if (recipesToRender.length === 0) {
+        recipeGrid.innerHTML = `<p class="alert alert-info text-center w-100">No recipes match your filter criteria.</p>`;
+        return;
+    }
+
+    recipesToRender.forEach(recipe => {
+        const div = document.createElement('div');
+        div.className = 'recipe-card';
+        
+        // Admin-specific button structure
+        let adminActionButtons = '';
+        if (userRole === 'Admin') {
+            adminActionButtons = `
+                <button class="btn btn-danger btn-sm w-100 mt-2" 
+                        data-recipe-id="${recipe.id}"
+                        onclick="event.stopPropagation(); deleteRecipe('${recipe.id}')">
+                    Delete Recipe (Admin)
+                </button>`;
+        }
+        
+        div.innerHTML = `
+            <img src='${recipe.imageUrl}' alt="${recipe.recipeTitle}" class="recipe-image">
+            <div class="p-3">
+                <h5 class="card-title">${recipe.recipeTitle}</h5>
+                <p class="card-difficulty text-secondary mb-1">Difficulty: ${recipe.difficulty}</p>
+                <p class="card-details text-secondary mb-2">Category: ${recipe.category}</p>
+                <div class="author-info">
+                    Posted by: <strong>${recipe.authorName || 'Unknown User'}</strong>
+                </div>
+                ${adminActionButtons} </div>`;
+        
+        div.addEventListener('click', () => {
+            window.location.href = `recipe-detail.html?id=${recipe.id}`;
+        });
+        
+        recipeGrid.appendChild(div);
+    });
+}
+
+// NEW FUNCTION: Handles the Admin Delete Action
+async function deleteRecipe(recipeId) {
+    if (!confirm(`Are you sure you want to permanently delete Recipe ID ${recipeId}? This action cannot be undone.`)) {
+        return;
+    }
+
+    try {
+        // Use the protected Admin Delete endpoint
+        const response = await axios.delete(`${url}/api/admin/recipes/${recipeId}`, {
+             headers: { 'authorization': token }
+        });
+
+        alert(response.data.msg);
+        
+        // Refresh the page data after successful deletion
+        fetchRecipesByRole(); 
+
+    } catch (error) {
+        console.error("Error deleting recipe:", error);
+        alert('Failed to delete recipe: ' + (error.response?.data?.msg || 'Check console.'));
+    }
+}
+/**
+         * Filters the recipes based on multiple criteria from the form.
+         * A recipe must satisfy ALL criteria that have been provided.
+         * @param {object} filters - Object containing searchText, difficulty, and prepTime.
+         */
+        function filterRecipes(filters) {
+            const { searchText, difficulty, prepTime } = filters;
+
+            const term = searchText ? searchText.toLowerCase() : '';
+            const maxTime = parseInt(prepTime);
+            console.log(allRecipes)
+            const filtered = allRecipes.filter(recipe => {
+                
+                // 1. Text Search (Title/Ingredient)
+                if (term) {
+                    const ingredientsText = (Array.isArray(recipe.ingredients) ? recipe.ingredients.join(' ') : recipe.ingredients) || '';
+
+                    const textMatch =
+                        recipe.recipeTitle.toLowerCase().includes(term) ||
+                        ingredientsText.toLowerCase().includes(term);
+                    console.log('text match',textMatch)
+                    if (!textMatch) return false; // Fail fast if text filter is active and doesn't match
+                }
+
+                // 2. Difficulty Filter
+                if (difficulty) {
+                    if (recipe.difficulty.toLowerCase()!== difficulty.toLowerCase()) {
+                        console.log('difficulty not matches')
+                        return false
+                     } // Fail fast if difficulty filter is active and doesn't match
+                }
+
+                // 3. Preparation Time Filter (Less than or equal to maxTime)
+                if (!isNaN(maxTime)) {
+                    // Assuming 'recipe.preparationTime' is a number representing minutes
+                    const recipeTime = parseInt(recipe.prepTimeMinutes);
+                    console.log(maxTime,recipeTime)
+                    // Fail fast if prepTime filter is active and doesn't match
+                    if (isNaN(recipeTime) || recipeTime > maxTime){
+                        console.log('time not matches')
+                        return false
+                    } 
+                }
+
+                // If the recipe has not returned false up to this point, it satisfies all active filters.
+                return true;
+            });
+
+            recipesCount.textContent = `${filtered.length} Recipes Found`;
+            renderRecipes(filtered);
+            form.reset()
+        }
+
+    </script>
+
+</html>

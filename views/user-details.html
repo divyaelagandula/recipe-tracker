@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile and Recipes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<style>
+    /* Global Styles */
+    html,
+    body {
+        height: 100%;
+        margin: 0;
+        font-family: 'Roboto', sans-serif;
+        line-height: 1.6;
+        background-color: #f4f7f9;
+        color: #333;
+    }
+
+    /* User Details Card Styling */
+    .user-details {
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        /* Using padding utility classes instead of fixed values */
+    }
+
+    /* Layout for Date and Follow Button */
+    .user-info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+    }
+
+    /* Recipe Grid Container */
+    .grid-container {
+        width: 100%;
+        margin-top: 20px;
+        /* Responsive grid with minimum column size of 300px */
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+    }
+
+    /* Individual Recipe Card Styling */
+    .recipe-button {
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .recipe-button:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .recipe-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+    }
+</style>
+
+<body>
+    <div id="nav-placeholder">
+        </div>
+
+    <div class="container my-4">
+        <div class="user-details p-4">
+            </div>
+
+        <h1 id="recipes-count" class="mt-5 mb-3"></h1>
+        <div class="grid-container">
+            </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+
+    <script>
+        const url = `http://${window.location.hostname}:3000`;
+        const token = localStorage.getItem('token');
+        const h1recipes_count = document.getElementById('recipes-count');
+        const grid_container = document.querySelector('.grid-container');
+
+        // IMPORTANT: Replace with actual logic to get logged-in user ID (e.g., from decoding JWT)
+        // For demonstration, let's assume if a token exists, the user is logged in
+        let currentUserId = null; 
+        
+        // Initial setup on load
+        document.addEventListener('DOMContentLoaded', () => {
+            getUserDetails();
+            includeNav();
+        });
+            function logout(){
+            console.log('logout')
+            localStorage.removeItem('token')
+          window.location.href = "login.html";
+        }
+         if (!token) {
+        window.location.href = "login.html";
+    }
+
+        function includeNav() {
+            fetch('main.html')
+                .then(response => {
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    return response.text();
+                })
+                .then(html => {
+                    document.getElementById('nav-placeholder').innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Could not load navigation bar:', error);
+                    document.getElementById('nav-placeholder').innerHTML = '<p class="text-danger p-3 text-center">Error loading navigation.</p>';
+                });
+        }
+
+        function getUserIdFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            // This is the ID of the user whose profile we are viewing
+            return params.get('id');
+        }
+
+        // Handles the follow/unfollow action (Requires BACKEND implementation)
+        async function toggleFollow(targetUserId) {
+            if (!token) {
+                alert("Please log in to follow users.");
+                return;
+            }
+
+            try {
+                // API call to toggle follow status
+                const result = await axios.post(`${url}/user/togglefollow/${targetUserId}`, {}, {
+                    headers: { 'authorization': token }
+                });
+
+                const followButton = document.getElementById('follow-btn');
+                // Update button based on backend response
+                if (result.data.isFollowing) {
+                    followButton.textContent = 'Unfollow';
+                    followButton.classList.remove('btn-outline-primary', 'btn-danger');
+                    followButton.classList.add('btn-danger');
+                } else {
+                    followButton.textContent = 'Follow';
+                    followButton.classList.remove('btn-outline-primary', 'btn-danger');
+                    followButton.classList.add('btn-outline-primary');
+                }
+            } catch (err) {
+                console.error("Error toggling follow status:", err);
+                alert("Failed to update follow status.");
+            }
+        }
+
+
+        async function getUserDetails() {
+            const targetUserId = getUserIdFromUrl();
+            const user_details = document.querySelector('.user-details');
+            
+            // NOTE: In a real app, currentUserId should be set here from the token's payload
+            if (token) {
+                 // You would fetch current user details or decode the token here
+                 // currentUserId = ... 
+            }
+
+            try {
+                // Fetch target user's details, passing token to check follow status
+                const result = await axios.get(`${url}/user/getuserdetails/${targetUserId}`, {
+                       headers: { 'authorization': token }
+                });
+
+                const listOfRecipies = result.data.data.AuthoredRecipes;
+                const user = result.data.data;
+                const joinedtime = new Date(user.createdAt);
+                
+                // Assumed property from backend
+                const isFollowed = result.data.data.isFollowedByCurrentUser || false;
+                const currentUserId=result.data.currentUserId
+                const btnClass = isFollowed ? 'btn-danger' : 'btn-outline-primary';
+                const btnText = isFollowed ? 'Unfollow' : 'Follow';
+
+                // Construct User Details HTML with Follow Button
+                user_details.innerHTML = `
+                    <div class="d-flex flex-column">
+                        <h1 class="mb-1">${user.name}</h1>
+                        <p class="text-muted mb-3">${user.email}</p>
+                        
+                        <div class="user-info-row">
+                            <p class="mb-0">Joined At: <strong>${joinedtime.toLocaleDateString()}</strong></p>
+                            
+                            ${(currentUserId && currentUserId != targetUserId) ? `
+                                <button 
+                                    id="follow-btn" 
+                                    class="btn ${btnClass} btn-sm"
+                                > ${btnText} </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+
+                // Attach event listener
+                const followBtn = document.getElementById('follow-btn');
+                if (followBtn) {
+                    followBtn.addEventListener('click', () => {
+                        toggleFollow(targetUserId);
+                    });
+                }
+
+                h1recipes_count.textContent = `Shared Recipes (${listOfRecipies.length})`;
+
+                if (listOfRecipies.length === 0) {
+                    grid_container.innerHTML = `<p class="mt-3 text-center w-100">This user has not shared any recipes yet.</p>`;
+                    return;
+                }
+
+                grid_container.innerHTML = ''; // Clear previous content
+
+                // Populate Recipe Grid
+                for (let recipe of listOfRecipies) {
+                    const div = document.createElement('div');
+                    div.className = 'recipe-button';
+                    div.innerHTML = `
+                        <img src='${recipe.imageUrl}' alt="Recipe Image" class="recipe-image">
+                        <div class="p-3">
+                            <h5 class="card-title">${recipe.recipeTitle}</h5>
+                            <p class="card-difficulty text-secondary mb-1">Difficulty: ${recipe.difficulty}</p>
+                            <p class="card-details text-secondary mb-0">Category: ${recipe.category}</p>
+                        </div>`;
+                    grid_container.appendChild(div);
+                    div.addEventListener('click', () => {
+                        window.location.href = `recipe-detail.html?id=${recipe.id}`;
+                    });
+                }
+
+            } catch (err) {
+                console.error("Error fetching user details:", err);
+                user_details.innerHTML = `<div class="p-4"><h1>Error loading user data</h1><p class="text-danger">Could not fetch profile. Check the API URL and status.</p></div>`;
+            }
+        }
+    </script>
+
+</html>

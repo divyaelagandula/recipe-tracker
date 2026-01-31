@@ -1,0 +1,33 @@
+const express=require('express')
+const cors=require('cors')
+const path=require('path')
+const db=require('./utils/dbconnection')
+const user=require('./models/user')
+const recipe=require('./models/recipe')
+const index1=require('./models/associations')
+const userfavs=require('./models/user_fav')
+const userroutes=require('./routes/userroutes')
+const reciperoutes=require('./routes/reciperoutes')
+const favroutes=require('./routes/favroutes')
+const adminroutes=require('./routes/adminroutes')
+const app=express()
+app.use(express.json())
+app.use(cors())
+app.use(express.static(path.join(__dirname,'views')))
+app.use('/api/admin',adminroutes)
+app.use('/user',userroutes)
+app.use('/recipe',reciperoutes)
+app.use('/fav',favroutes)
+app.get('/',(req,res)=>{
+    res.sendFile(path.join(__dirname,'views','signup.html'))
+})
+db.sync()
+.then((res)=>{
+    app.listen(3000,()=>{
+    console.log('server is running on port 3000')
+})
+
+})
+.catch((err)=>{
+    console.log('database is not synchronized',err)
+})
