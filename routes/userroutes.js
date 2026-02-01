@@ -9,4 +9,5 @@ router.put('/addinformation',middileware.verify,usercontroller.addinformation)
 router.get('/getusers',middileware.verify,usercontroller.getusers)
 router.get('/getuserdetails/:id',middileware.verify,usercontroller.getuserdetails)
 router.post('/togglefollow/:id',middileware.verify,usercontroller.toggleFollow)
+
 module.exports=router

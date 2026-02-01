@@ -1,7 +1,7 @@
 {
   "development": {
    "username": "root",
-    "password": "Divhari1@",
+    "password": "Root@123",
     "database": "recipe",
     "host": "127.0.0.1",
     "dialect": "mysql"

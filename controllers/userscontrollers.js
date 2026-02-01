@@ -172,7 +172,6 @@ const toggleFollow = async (req, res) => {
         res.status(500).json({ message: "Failed to update follow status." });
     }
 };
-      
 
 module.exports={
     signup,
